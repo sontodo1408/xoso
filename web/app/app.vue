@@ -13,6 +13,7 @@ watch(() => route.path, (p) => { if (!p.startsWith('/game/')) accent.value = { c
     <footer class="ft">
       <div class="wrap">
         <p>{{ tr('ft.pre') }}<a href="https://vietlott.vn" target="_blank" rel="noopener">vietlott.vn</a>{{ tr('ft.post') }}</p>
+        <p><a :href="REPO_URL" target="_blank" rel="noopener">{{ tr('ft.repo') }} ↗</a></p>
         <p class="warn">{{ tr('ft.warn') }}</p>
       </div>
     </footer>

@@ -4,3 +4,6 @@ node_modules
 dist
 app/data/generated
 public/data
+public/sitemap.xml
+public/robots.txt
+public/llms.txt

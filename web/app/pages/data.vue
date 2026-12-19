@@ -17,7 +17,7 @@ const copied = ref('')
 async function copy(text: string, id: string) {
   try { await navigator.clipboard.writeText(text); copied.value = id; setTimeout(() => (copied.value = ''), 1600) } catch {}
 }
-useHead({ title: () => tr('data.title') })
+usePageSeo({ title: () => tr('data.title'), description: () => tr('seo.data'), path: '/data/' })
 </script>
 <template>
   <main class="wrap page-pad">

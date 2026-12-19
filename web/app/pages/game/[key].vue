@@ -7,7 +7,18 @@ if (!game) throw createError({ statusCode: 404, statusMessage: 'Không tìm th�
 const { data: d } = await useAsyncData(`game-${key}`, () => loadGame(key))
 const accent = useState<{ c1: string; c2: string }>('accent')
 accent.value = { c1: game.c1, c2: game.c2 }
-useHead({ title: () => tr('game.title', { n: game.name }) })
+const SITE = useRuntimeConfig().public.siteUrl as string
+usePageSeo({
+  title: () => tr('game.title', { n: game.name }),
+  description: () => tr('seo.game', { name: game.name, n: fmt(d.value.totalDraws), a: fmtDate(d.value.firstDate), b: fmtDate(d.value.lastDate) }),
+  path: `/game/${key}/`,
+  jsonld: () => ({
+    '@context': 'https://schema.org', '@type': 'Dataset', name: `${game.name} results`, url: `${SITE}/game/${key}/`,
+    description: tr('seo.game', { name: game.name, n: d.value.totalDraws, a: d.value.firstDate, b: d.value.lastDate }),
+    isAccessibleForFree: true, spatialCoverage: 'Vietnam', temporalCoverage: `${d.value.firstDate}/${d.value.lastDate}`, dateModified: d.value.lastDate,
+    distribution: { '@type': 'DataDownload', encodingFormat: 'application/x-ndjson', contentUrl: `${SITE}/data/${key}.jsonl` },
+  }),
+})
 
 const D = d.value
 const latest = D.recent[0]

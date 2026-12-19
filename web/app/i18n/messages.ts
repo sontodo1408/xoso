@@ -1,3 +1,5 @@
+import { docsVi, docsEn } from './docs'
+
 type Dict = Record<string, string>
 
 const vi: Dict = {
@@ -164,4 +166,4 @@ const en: Dict = {
   'g.max3dpro.schedule': 'Tue, Thu, Sat', 'g.max3dpro.tagline': 'Billion-dong special prize', 'g.max3dpro.rule': 'An upgraded Max 3D with a bigger Special prize.',
 }
 
-export const messages: Record<'vi' | 'en', Dict> = { vi, en }
+export const messages: Record<'vi' | 'en', Dict> = { vi: { ...vi, ...docsVi }, en: { ...en, ...docsEn } }

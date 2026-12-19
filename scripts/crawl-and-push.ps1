@@ -1,23 +1,26 @@
-# Phương án dự phòng: chạy crawler trên máy cá nhân rồi đẩy dữ liệu lên GitHub.
-# Đặt lịch bằng Windows Task Scheduler (xem hướng dẫn), mỗi ngày lúc 22:00.
+# Crawl ket qua moi tren may ca nhan roi day du lieu len GitHub.
+# (GitHub Actions bi Vietlott chan IP nen crawl phai chay o day.)
+# Sau khi push, workflow "update-and-deploy" tu build va deploy lai web.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-# dùng python trong .venv nếu có
+# dung python trong .venv neu co
 $py = Join-Path $root 'crawler\.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { $py = 'python' }
 
 Push-Location (Join-Path $root 'crawler')
-& $py -X utf8 -m src.main        # lỗi một game không làm dừng script
+& $py -X utf8 -m src.main        # loi o mot game khong lam dung script
+$crawlExit = $LASTEXITCODE
 Pop-Location
 
 git add data
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
-  git commit -m ("chore(data): cập nhật kết quả " + (Get-Date -Format 'yyyy-MM-dd'))
+  git commit -m ("chore(data): update results " + (Get-Date -Format 'yyyy-MM-dd'))
   git pull --rebase origin main
   git push origin main
 } else {
-  Write-Output 'Không có kỳ mới.'
+  Write-Output 'No new draws.'
 }
+exit $crawlExit

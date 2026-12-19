@@ -12,10 +12,25 @@ const totals = computed(() => {
     days: Math.round((Date.parse(gs.map((g: any) => g.lastDate).sort().at(-1) + 'T00:00:00Z') - Date.parse(gs.map((g: any) => g.firstDate).sort()[0] + 'T00:00:00Z')) / 86400000 / 365.25 * 10) / 10,
   }
 })
+const SITE = useRuntimeConfig().public.siteUrl as string
 const heroWords = computed(() => tr('home.h1').split(' '))
 const px = ref(0), py = ref(0)
 function parallax(e: PointerEvent) { px.value = e.clientX / innerWidth - 0.5; py.value = e.clientY / innerHeight - 0.5 }
-useHead({ title: () => tr('home.title') })
+usePageSeo({
+  title: () => tr('home.title'), description: () => tr('seo.home'), path: '/',
+  jsonld: () => [
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vietlott Lab', url: SITE + '/', inLanguage: ['vi', 'en'] },
+    {
+      '@context': 'https://schema.org', '@type': 'Dataset',
+      name: 'Vietlott lottery results dataset', url: SITE + '/',
+      description: tr('seo.home'), isAccessibleForFree: true, inLanguage: ['vi', 'en'],
+      spatialCoverage: 'Vietnam', temporalCoverage: `${totals.value.first}/${totals.value.last}`,
+      dateModified: totals.value.last, sameAs: REPO_URL,
+      keywords: ['Vietlott', 'xổ số', 'lottery', 'Power 6/55', 'Mega 6/45', 'Keno', 'Bingo18', 'Max 3D'],
+      distribution: games.value.map((g: any) => ({ '@type': 'DataDownload', encodingFormat: 'application/x-ndjson', name: g.name, contentUrl: `${SITE}/data/${g.key}.jsonl` })),
+    },
+  ],
+})
 const featureHeat = Array.from({ length: 40 }, (_, i) => ({ i, t: Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)) }))
 const featureBars = [38, 62, 45, 80, 55, 94, 70, 48, 66, 30]
 </script>

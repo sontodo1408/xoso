@@ -1,5 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const SITE_URL = (process.env.SITE_URL || 'https://vietlott.sontd.io.vn').replace(/\/$/, '')
+
 export default defineNuxtConfig({
+  runtimeConfig: { public: { siteUrl: SITE_URL } },
   compatibilityDate: '2026-12-01',
   devtools: { enabled: false },
   // lightningcss làm mất `backdrop-filter` không tiền tố -> dùng esbuild để giữ cả hai
@@ -15,6 +18,13 @@ export default defineNuxtConfig({
       meta: [
         { name: 'description', content: 'Thống kê trực quan kết quả Power 6/55, Mega 6/45, Lotto 5/35, Keno, Max 3D, Bingo18 từ dữ liệu Vietlott, cập nhật hằng ngày.' },
         { name: 'theme-color', content: '#070815' },
+        { property: 'og:site_name', content: 'Vietlott Lab' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:image', content: SITE_URL + '/og.png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: SITE_URL + '/og.png' },
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: (process.env.NUXT_APP_BASE_URL || '/') + 'favicon.png' },

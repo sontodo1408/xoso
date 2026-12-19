@@ -175,12 +175,16 @@ for (const [key, cfg] of Object.entries(GAMES)) {
   const draws = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
   const first = draws[0], last = draws.at(-1)
   const days = new Set(draws.map((d) => d.date)).size
+  // số kỳ bị thiếu so với dải mã liên tục từ kỳ đầu đến kỳ cuối
+  const ids = new Set(draws.map((d) => +d.draw))
+  const missing = (+last.draw - +first.draw + 1) - ids.size
   const meta = {
     key, kind: cfg.kind,
     totalDraws: draws.length,
     firstDate: first.date, lastDate: last.date, lastDraw: last.draw,
     activeDays: days,
     fileBytes: fs.statSync(file).size,
+    missing,
   }
   let extra = {}
   if (cfg.kind === 'single' || cfg.kind === 'keno') extra = singleLike(cfg, draws, last.date)
@@ -194,3 +198,46 @@ for (const [key, cfg] of Object.entries(GAMES)) {
   console.log(key.padEnd(9), String(draws.length).padStart(6), 'kỳ', first.date, '->', last.date)
 }
 fs.writeFileSync(path.join(OUT, '_site.json'), JSON.stringify(site))
+
+// ---------- SEO: sitemap.xml, robots.txt, llms.txt ----------
+const SITE = (process.env.SITE_URL || 'https://vietlott.sontd.io.vn').replace(/\/$/, '')
+const PUB = path.join(ROOT, 'public')
+const lastmod = Object.values(site.games).map((g) => g.lastDate).sort().at(-1)
+const routes = ['/', ...Object.keys(site.games).map((k) => `/game/${k}/`), '/data/', '/docs/', '/docs/schema/', '/docs/python/', '/docs/faq/']
+fs.writeFileSync(path.join(PUB, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  routes.map((r) => `  <url><loc>${SITE}${r}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n') + '\n</urlset>\n')
+fs.writeFileSync(path.join(PUB, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
+
+const NAMES = { power655: 'Power 6/55', mega645: 'Mega 6/45', lotto535: 'Lotto 5/35', keno: 'Keno', bingo18: 'Bingo18', max3d: 'Max 3D', max3dpro: 'Max 3D Pro' }
+const llm = [
+  '# Vietlott Lab',
+  '',
+  '> Open, daily-updated dataset of Vietlott (Vietnam) lottery draw results: ' + Object.keys(site.games).map((k) => NAMES[k]).join(', ') + '. Collected from the public results on vietlott.vn and stored as newline-delimited JSON (JSONL). Independent statistics project, not affiliated with Vietlott. Bộ dữ liệu mở kết quả xổ số Vietlott, cập nhật hằng ngày.',
+  '',
+  '## Scope & disclaimer',
+  '- Historical frequencies describe past draws only. Every draw is an independent random event; the statistics cannot predict future results.',
+  `- Latest data: ${lastmod}.`,
+  '',
+  '## Record format (one JSON object per line, UTF-8)',
+  '- Common: `draw` (string ID, leading zeros kept), `date` (YYYY-MM-DD).',
+  '- Power 6/55, Mega 6/45, Lotto 5/35: `numbers` (sorted main numbers); Power 6/55 and Lotto 5/35 also have `bonus` (special number).',
+  '- Keno: `numbers` = 20 sorted numbers from 1-80.',
+  '- Bingo18: `numbers` = 3 dice values 1-6 in drawn order (total is not stored; sum them).',
+  '- Max 3D / Max 3D Pro: `prizes` = { special: 2, first: 4, second: 6, third: 8 } three-digit strings.',
+  '',
+  '## Data files',
+  ...Object.entries(site.games).map(([k, g]) => `- [${NAMES[k]}](${SITE}/data/${k}.jsonl): ${g.totalDraws} draws, ${g.firstDate} to ${g.lastDate}`),
+  '',
+  '## Pages',
+  `- [Home](${SITE}/): overview and statistics`,
+  ...Object.keys(site.games).map((k) => `- [${NAMES[k]}](${SITE}/game/${k}/): frequencies, absence, distribution, recent draws`),
+  `- [Download data](${SITE}/data/)`,
+  `- [Documentation](${SITE}/docs/)`,
+  `- [Data schema](${SITE}/docs/schema/)`,
+  `- [Python & JavaScript examples](${SITE}/docs/python/)`,
+  `- [FAQ & how to cite](${SITE}/docs/faq/)`,
+  '',
+]
+fs.writeFileSync(path.join(PUB, 'llms.txt'), llm.join('\n'))
+console.log('SEO: sitemap.xml, robots.txt, llms.txt ->', SITE)
