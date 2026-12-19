@@ -1,43 +1,43 @@
 # Vietlott Lab
 
-**Open Vietlott lottery results as clean, analysis-ready data — with a fast, visual statistics website on top.**
+**Dữ liệu kết quả xổ số Vietlott ở dạng sạch, sẵn sàng phân tích, kèm một website thống kê trực quan.**
 
-🌐 **Live site:** https://vietlott.sontd.io.vn · 🇻🇳 [Tóm tắt tiếng Việt](#tiếng-việt)
+🌐 **Website:** https://vietlott.sontd.io.vn · 🇬🇧 [English summary](#english)
 
-Vietlott Lab collects the public draw results of all Vietlott games, stores the complete history as plain JSONL files in this repository, and presents them as an interactive website with frequency heatmaps, absence tracking, distributions and per-game dashboards.
+Vietlott Lab thu thập kết quả công khai của các trò chơi Vietlott, lưu toàn bộ lịch sử thành các file JSONL ngay trong repo này và hiển thị bằng một website tương tác: bản đồ nhiệt tần suất, theo dõi số vắng mặt, phân bố và trang thống kê riêng cho từng game.
 
-## The problem it solves
+## Vấn đề dự án giải quyết
 
-Vietlott publishes results only as web pages, one page of a few draws at a time. That makes it hard to:
+Vietlott chỉ công bố kết quả dưới dạng trang web, mỗi trang chỉ vài kỳ. Điều đó gây khó khăn khi:
 
-- get the **full history** of a game in one machine-readable file;
-- keep a local dataset **up to date** without re-downloading everything;
-- **see** patterns (frequency, absence, sum distribution) without writing code first;
-- **verify** claims about "hot" and "cold" numbers against the real record.
+- muốn có **toàn bộ lịch sử** của một game trong một file máy đọc được;
+- muốn giữ bộ dữ liệu **luôn mới** mà không phải tải lại từ đầu;
+- muốn **nhìn thấy** quy luật (tần suất, số vắng mặt, phân bố tổng) mà chưa cần viết code;
+- muốn **kiểm chứng** những lời đồn về số "nóng", số "lạnh" bằng dữ liệu thật.
 
-Vietlott Lab turns that into: one JSONL file per game, an incremental crawler, and a website that explains the numbers — including honestly stating that past draws cannot predict future ones.
+Vietlott Lab giải quyết bằng: mỗi game một file JSONL, một crawler chỉ bổ sung kỳ mới, và một website giải thích các con số, kể cả việc nói rõ rằng quá khứ không thể dự đoán tương lai.
 
-## What you get
+## Dữ liệu có gì
 
-| Game | File | Content of `numbers` |
+| Trò chơi | File | Ý nghĩa trường `numbers` |
 |---|---|---|
-| Power 6/55 | `data/power655.jsonl` | 6 main numbers (+ `bonus`) |
-| Mega 6/45 | `data/mega645.jsonl` | 6 numbers |
-| Lotto 5/35 | `data/lotto535.jsonl` | 5 numbers (+ `bonus`) |
-| Keno | `data/keno.jsonl` | 20 numbers from 1–80 |
-| Bingo18 | `data/bingo18.jsonl` | 3 dice values (1–6) |
-| Max 3D | `data/max3d.jsonl` | `prizes` by tier (special/first/second/third) |
-| Max 3D Pro | `data/max3dpro.jsonl` | `prizes` by tier |
+| Power 6/55 | `data/power655.jsonl` | 6 số chính (kèm `bonus`) |
+| Mega 6/45 | `data/mega645.jsonl` | 6 số |
+| Lotto 5/35 | `data/lotto535.jsonl` | 5 số (kèm `bonus`) |
+| Keno | `data/keno.jsonl` | 20 số từ 1–80 |
+| Bingo18 | `data/bingo18.jsonl` | 3 mặt xúc xắc (1–6) |
+| Max 3D | `data/max3d.jsonl` | `prizes` theo hạng giải (special/first/second/third) |
+| Max 3D Pro | `data/max3dpro.jsonl` | `prizes` theo hạng giải |
 
-Each line is one draw:
+Mỗi dòng là một kỳ quay:
 
 ```json
 {"draw":"01438","date":"2026-12-17","numbers":[14,23,39,44,53,55],"bonus":24}
 ```
 
-Full field reference, Python / DuckDB / JavaScript examples, FAQ and citation text are on the site: [`/docs`](https://vietlott.sontd.io.vn/docs/).
+Mô tả đầy đủ từng trường, ví dụ Python / DuckDB / JavaScript, câu hỏi thường gặp và mẫu trích dẫn có tại trang [/docs](https://vietlott.sontd.io.vn/docs/).
 
-### Quick start
+### Dùng nhanh
 
 ```python
 import pandas as pd
@@ -46,32 +46,32 @@ df = pd.read_json("https://vietlott.sontd.io.vn/data/power655.jsonl", lines=True
 print(df["numbers"].explode().value_counts().head())
 ```
 
-## Website features
+## Tính năng website
 
-- Per-game dashboards: number-frequency heatmap, hot/absent numbers, recent window vs. all-time, sum and parity distributions, Bingo18 dice view, Max 3D digit and tail maps
-- Vietnamese / English and light / dark themes
-- Static site (no backend), fast and cacheable; SEO metadata, sitemap and JSON-LD dataset markup
-- Raw data downloads and developer documentation
+- Trang riêng cho từng game: bản đồ nhiệt tần suất, số nóng / số vắng mặt, so sánh cửa sổ gần đây với toàn bộ lịch sử, phân bố tổng và chẵn/lẻ, giao diện xúc xắc Bingo18, bản đồ chữ số và đuôi số Max 3D
+- **Tiếng Việt là ngôn ngữ chính**, có thêm English; giao diện sáng / tối
+- Website tĩnh (không cần backend), tải nhanh; có SEO, sitemap và dữ liệu có cấu trúc JSON-LD
+- Tải dữ liệu thô và tài liệu cho lập trình viên
 
-## Repository layout
+## Cấu trúc repo
 
 ```
-crawler/   Python crawler for vietlott.vn (resumable, rate-limit aware)
-data/      JSONL history, one file per game (committed)
-web/       Nuxt 4 static website (reads ../data at build time)
-scripts/   crawl-and-push.ps1 — daily local crawl + commit + push
-.github/   Workflow that builds and deploys the site to GitHub Pages
+crawler/   Crawler Python cho vietlott.vn (chạy tiếp được, xử lý giới hạn tốc độ)
+data/      Lịch sử dạng JSONL, mỗi game một file (được commit)
+web/       Website tĩnh Nuxt 4 (đọc ../data lúc build)
+scripts/   crawl-and-push.ps1 — crawl hằng ngày trên máy cá nhân, commit và push
+.github/   Workflow build và deploy website lên GitHub Pages
 ```
 
-## How it works
+## Cách hoạt động
 
-1. **Crawl** — `crawler/` reads the public results from vietlott.vn and appends only new draws to `data/*.jsonl`. With an existing file it stops as soon as it reaches a draw it already has; on HTTP 429 it waits and resumes from the same page.
-2. **Publish data** — new rows are committed to `data/`.
-3. **Build** — on every push touching `web/` or `data/`, GitHub Actions runs `nuxt generate` and deploys to GitHub Pages.
+1. **Crawl** — `crawler/` đọc kết quả công khai trên vietlott.vn và chỉ thêm các kỳ mới vào `data/*.jsonl`. Khi file đã có, nó dừng ngay khi gặp kỳ đã lưu; gặp lỗi HTTP 429 thì chờ rồi tiếp tục đúng trang đang dở.
+2. **Đưa dữ liệu lên repo** — các dòng mới được commit vào `data/`.
+3. **Build** — mỗi lần push có thay đổi trong `web/` hoặc `data/`, GitHub Actions chạy `nuxt generate` rồi deploy lên GitHub Pages.
 
-> Vietlott blocks GitHub-hosted runner IPs (HTTP 403), so the crawl runs on a personal machine on a daily schedule (`scripts/crawl-and-push.ps1`); only build and deploy run on GitHub.
+> Vietlott chặn IP của máy chủ GitHub Actions (HTTP 403), nên bước crawl chạy trên máy cá nhân theo lịch hằng ngày (`scripts/crawl-and-push.ps1`); GitHub chỉ lo build và deploy.
 
-## Run it yourself
+## Tự chạy
 
 **Crawler** (Python 3.13)
 
@@ -79,9 +79,9 @@ scripts/   crawl-and-push.ps1 — daily local crawl + commit + push
 cd crawler
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m src.main                       # fetch the newest draws for every game
-python -m src.main --game bingo18        # one game only
-python -m src.main --backfill            # no file: full history; file exists: only fill what is missing
+python -m src.main                       # lấy kỳ mới nhất của mọi game
+python -m src.main --game bingo18        # chỉ một game
+python -m src.main --backfill            # chưa có file: lấy toàn bộ lịch sử; đã có file: chỉ bổ sung kỳ còn thiếu
 ```
 
 **Website** (Node 22)
@@ -89,28 +89,26 @@ python -m src.main --backfill            # no file: full history; file exists: o
 ```bash
 cd web
 npm ci
-npm run dev        # build stats from ../data and start the dev server
-npm run generate   # static site into .output/public
+npm run dev        # dựng thống kê từ ../data rồi chạy server phát triển
+npm run generate   # sinh site tĩnh vào .output/public
 ```
 
-## Important notes
+## Lưu ý quan trọng
 
-- Draw outcomes are independent random events. Frequencies and "absent" numbers describe the past only and **cannot predict** future draws. Please play responsibly.
-- Keno and Bingo18 history starts from what vietlott.vn still archives, so it is shorter than other games.
-- This is an independent, non-commercial statistics project and is **not affiliated with Vietlott**. Data originates from the results published on vietlott.vn.
+- Kết quả mỗi kỳ là sự kiện ngẫu nhiên độc lập. Tần suất và số "vắng mặt" chỉ mô tả quá khứ, **không thể dự đoán** kết quả tương lai. Hãy chơi có trách nhiệm.
+- Lịch sử Keno và Bingo18 bắt đầu từ thời điểm vietlott.vn còn lưu trữ nên ngắn hơn các game khác.
+- Đây là dự án thống kê độc lập, phi thương mại và **không liên kết với Vietlott**. Dữ liệu có nguồn từ kết quả công bố trên vietlott.vn.
 
-## Citing
+## Trích dẫn
 
-> Vietlott Lab (2026). *Vietlott lottery results dataset* [JSONL]. https://vietlott.sontd.io.vn/
+> Vietlott Lab (2026). *Bộ dữ liệu kết quả xổ số Vietlott* [JSONL]. https://vietlott.sontd.io.vn/
 
 ---
 
-## Tiếng Việt
+## English
 
-**Vietlott Lab** thu thập kết quả xổ số Vietlott, lưu toàn bộ lịch sử dạng file JSONL ngay trong repo này và hiển thị bằng một website thống kê trực quan.
+**Vietlott Lab** collects the public draw results of all Vietlott games, stores the full history as JSONL files in this repository, and presents them on a visual statistics website (Vietnamese first, English available; light and dark themes).
 
-**Giải quyết vấn đề gì?** Vietlott chỉ công bố kết quả từng trang nhỏ, khó lấy trọn lịch sử, khó giữ dữ liệu luôn mới và khó nhìn ra quy luật nếu không viết code. Dự án cung cấp: (1) mỗi game một file JSONL đầy đủ, (2) crawler chỉ bổ sung kỳ mới, (3) website có bản đồ nhiệt tần suất, số vắng mặt, phân bố tổng… hỗ trợ tiếng Việt/English và sáng/tối.
-
-**Dùng nhanh:** tải file tại `https://vietlott.sontd.io.vn/data/<game>.jsonl` (ví dụ `power655.jsonl`) hoặc xem hướng dẫn tại [/docs](https://vietlott.sontd.io.vn/docs/).
-
-**Lưu ý:** kết quả mỗi kỳ là ngẫu nhiên độc lập, thống kê không thể dự đoán kết quả tương lai. Dự án phi thương mại, không liên kết với Vietlott.
+- **Problem solved:** Vietlott only publishes a few draws per web page, so a complete, up-to-date, machine-readable history is hard to get. This project provides one JSONL file per game, an incremental crawler and a website that makes the numbers easy to explore.
+- **Quick use:** download `https://vietlott.sontd.io.vn/data/<game>.jsonl` (e.g. `power655.jsonl`) or read the guide at [/docs](https://vietlott.sontd.io.vn/docs/).
+- **Note:** every draw is an independent random event; statistics cannot predict future results. Independent, non-commercial project, not affiliated with Vietlott.
