@@ -1,0 +1,85 @@
+name: Cập nhật dữ liệu & deploy
+
+on:
+  schedule:
+    - cron: "0 15 * * *"   # 15:00 UTC = 22:00 giờ Việt Nam (UTC+7), mỗi ngày
+  push:
+    branches: [main]
+    paths: ["web/**", "data/**", ".github/workflows/update-and-deploy.yml"]
+  workflow_dispatch:        # cho phép bấm chạy tay trên tab Actions
+
+permissions:
+  contents: write           # để commit dữ liệu mới
+  pages: write
+  id-token: write
+
+# không chạy chồng nhau
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    # chỉ crawl khi chạy theo lịch hoặc bấm tay; push thông thường thì bỏ qua
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: crawler/requirements.txt
+      - run: pip install -r crawler/requirements.txt
+      - name: Crawl kết quả mới
+        working-directory: crawler
+        # Một game lỗi (vd. bị Vietlott chặn) không được chặn việc deploy phần còn lại
+        continue-on-error: true
+        run: python -X utf8 -m src.main
+      - name: Commit dữ liệu mới
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Không có kỳ mới."
+          else
+            git commit -m "chore(data): cập nhật kết quả $(TZ=Asia/Ho_Chi_Minh date +%F)"
+            git push
+          fi
+
+  build:
+    needs: crawl
+    # chạy cả khi job crawl bị bỏ qua (push) hoặc lỗi
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main          # lấy cả commit dữ liệu vừa được đẩy ở job crawl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build site
+        working-directory: web
+        env:
+          # Có domain riêng: để trống (dùng "/"). Chưa có: đặt repo variable BASE_URL = /xoso/
+          NUXT_APP_BASE_URL: ${{ vars.BASE_URL || '/' }}
+        run: |
+          npm ci
+          npm run generate
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/.output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

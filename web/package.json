@@ -1,0 +1,17 @@
+{
+  "name": "vietlott-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "npm run data && nuxt dev",
+    "generate": "npm run data && nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "nuxt": "^4.7.1",
+    "vue": "latest",
+    "vue-router": "latest"
+  }
+}
